@@ -1,0 +1,88 @@
+{
+  "products": [
+    {
+      "name": "Televizor",
+      "category": "Elektronika",
+      "price": 800,
+      "quantity": 30,
+      "id": "KuiHpPS4LRw"
+    },
+    {
+      "name": "USB-kabel",
+      "category": "Elektronika",
+      "price": 40,
+      "quantity": 100,
+      "id": "uArSkh9V88U"
+    },
+    {
+      "name": "Planset",
+      "category": "Elektronika",
+      "price": 960,
+      "quantity": 4,
+      "id": "uNrlIOwRewA"
+    },
+    {
+      "name": "Nausnik",
+      "category": "Elektronika",
+      "price": 460,
+      "quantity": 7,
+      "id": "GJn7zKsZ4OE"
+    }
+  ],
+  "operations": [
+    {
+      "productId": null,
+      "productName": "klavis",
+      "type": "medaxil",
+      "quantity": 20,
+      "date": "2026-12-10T18:51:15.135Z",
+      "id": "pqEOuHHO4uQ"
+    },
+    {
+      "senedNo": "MD-0009",
+      "productId": null,
+      "productName": "USB kabel",
+      "type": "medaxil",
+      "quantity": 5000,
+      "date": "2026-12-14T17:19:31.727Z",
+      "id": "puzz_wdQtpg"
+    },
+    {
+      "senedNo": "MD-0003",
+      "productId": "KuiHpPS4LRw",
+      "productName": "Televizor",
+      "type": "medaxil",
+      "quantity": 30,
+      "date": "2026-12-18T10:35:28.333Z",
+      "id": "TT3tMVwopBQ"
+    },
+    {
+      "senedNo": "MD-0004",
+      "productId": "uArSkh9V88U",
+      "productName": "USB-kabel",
+      "type": "medaxil",
+      "quantity": 100,
+      "date": "2026-12-18T10:36:07.635Z",
+      "id": "BpleolBuWPI"
+    },
+    {
+      "senedNo": "MD-0005",
+      "productId": "uNrlIOwRewA",
+      "productName": "Planset",
+      "type": "medaxil",
+      "quantity": 4,
+      "date": "2026-12-18T10:50:31.998Z",
+      "id": "NxoOb7kfmKE"
+    },
+    {
+      "senedNo": "MD-0006",
+      "productId": "GJn7zKsZ4OE",
+      "productName": "Nausnik",
+      "type": "medaxil",
+      "quantity": 7,
+      "date": "2026-12-18T11:07:57.401Z",
+      "id": "E-1oeq71oCM"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}

@@ -1,0 +1,123 @@
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.content {
+  flex: 1;
+  padding: 32px;
+}
+
+.sidebar {
+  width: 220px;
+  background-color: #252b3b;
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sidebar a {
+  background-color: #e2e8f0;
+  ;
+  text-decoration: none;
+  padding: 12px;
+  border-radius: 8px;
+}
+
+.sidebar a:hover {
+  color: #2e3d54;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.cards {
+  background-color: white;
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+
+}
+
+/* Mehsullar css */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  margin-top: 24px;
+}
+
+th,
+td {
+  padding: 12px 16px;
+  text-align: left;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+th {
+  background-color: #f8fafc;
+  color: #475569;
+}
+
+/* Duymeler */
+
+input,
+select {
+  padding: 10px 12px;
+  border-bottom: 1px solid #cbd5e1;
+  border-radius: 8px;
+  margin-right: 8px;
+}
+
+button {
+  background-color: #1d4ed8;
+  color: white;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.btn-sil {
+  background: #dc2626;
+  margin-right: 4px;
+}
+
+form {
+  background-color: white;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 768px) {
+    .layout{
+      flex-direction: column;
+    }
+    .sidebar{
+      width: auto;
+      flex-direction: row;
+    }
+    .content{
+      padding: 16px;
+    }
+    table {
+    display: block;
+    overflow-x: auto;
+}
+}
