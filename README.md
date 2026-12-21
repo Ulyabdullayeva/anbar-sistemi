@@ -1,16 +1,53 @@
-# React + Vite
+# 📦 Warehouse Management System
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A web application for managing warehouse inventory: product catalog, stock movements (incoming / outgoing) and a dashboard with key statistics.
 
-Currently, two official plugins are available:
+🔗 **Live demo:** https://anbar-sistemi-three.vercel.app
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+> ⏳ The backend runs on a free server. If the data does not appear right away, please wait ~50 seconds and refresh.
 
-## React Compiler
+## ✨ Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### Products
+- Product catalog: add, edit, delete
+- Search products by name
+- A product with stock history cannot be deleted (keeps the history consistent)
 
-## Expanding the ESLint configuration
+### Operations
+- Incoming (MD) and outgoing (MX) stock documents
+- Automatic document numbers: `MD-0001`, `MX-0001`...
+- Stock is updated automatically with every operation
+- Validation: outgoing quantity cannot exceed the stock
+- Deleting a document rolls back its effect on stock (with confirmation)
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+### Dashboard
+- Total products, total stock value, low-stock count, today's operations
+- Last 5 operations
+- Low-stock products list (less than 5 items)
+
+### Other
+- Responsive design (mobile-friendly)
+
+## 🛠 Technologies
+
+- **React** (Vite)
+- **React Router**
+- **Custom hook**: `useFetch`
+- **json-server** (REST API)
+- **CSS** (Flexbox, Grid, media queries)
+- **Deploy:** Vercel (frontend), Render (backend)
+
+## 🚀 Run locally
+
+```bash
+git clone https://github.com/Ulyabdullayeva/anbar-sistemi.git
+cd anbar-sistemi
+npm install
+npx json-server db.json --port 3000
+npm run dev
+```
+
+## 👩‍💻 Author
+
+**Ulya Abdullayeva**
+GitHub: [@Ulyabdullayeva](https://github.com/Ulyabdullayeva)
