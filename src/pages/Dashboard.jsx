@@ -1,8 +1,9 @@
 import useFetch from '../hooks/useFetch';
+import { API } from '../Config';
 
 function Dashboard() {
-    const { melumat: mehsullar } = useFetch("http://localhost:3000/products");
-    const { melumat: emeliyyatlar } = useFetch("http://localhost:3000/operations");
+    const { melumat: mehsullar } = useFetchuseFetch(`${API}/products`);;
+    const { melumat: emeliyyatlar } = useFetch(`${API}/operations`);
     const anbarDeyeri = mehsullar.reduce((cem, m) => m.quantity * m.price + cem, 0);
     const azQalanlar = mehsullar.filter((m) => (m.quantity < 5));
     const buGunku = emeliyyatlar.filter((em) => new Date(em.date).toDateString() === new Date().toDateString());

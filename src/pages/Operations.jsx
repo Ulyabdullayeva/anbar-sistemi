@@ -1,31 +1,38 @@
 import useFetch from '../hooks/useFetch';
 import { useState } from 'react';
+import { API } from '../Config';
 
 const bosForm = { productId: "", type: "medaxil", quantity: "" };
 
 function Operations() {
-    const { melumat: mehsullar, setMelumat: setMehsullar } = useFetch("http://localhost:3000/products");
+    const { melumat: mehsullar, setMelumat: setMehsullar } = useFetch(`${API}/products`);
     const [form, setForm] = useState(bosForm);
     const [xeta, setXeta] = useState("");
-    const { melumat: emeliyyatlar, setMelumat: setEmeliyyatlar } = useFetch("http://localhost:3000/operations");
+    const { melumat: emeliyyatlar, setMelumat: setEmeliyyatlar } = useFetch(`${API}/operations`);
 
     async function emeliyyatEt(e) {
         e.preventDefault();
         const mehsul = mehsullar.find((m) => m.id === form.productId);
+        if (!mehsul) {
+            setXeta("Məhsul seçin");
+            return;
+        }
         const yeniSay = form.type === "medaxil" ? mehsul.quantity + Number(form.quantity) : mehsul.quantity - Number(form.quantity);
         if (yeniSay < 0) {
             setXeta("Anbarda kifayət qədər məhsul yoxdur");
             return;
         }
-        await fetch(`http://localhost:3000/products/${mehsul.id}`, {
+        await fetch(`${API}/products/${mehsul.id}`, {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ quantity: yeniSay })
         });
+        setMehsullar(mehsullar.map((m) => m.id === mehsul.id ? { ...m, quantity: yeniSay } : m));
+
         const prefiks = form.type === "medaxil" ? "MD" : "MX";
         const sira = emeliyyatlar.filter((em) => em.type === form.type).length + 1;
         const senedNo = `${prefiks}-${String(sira).padStart(4, "0")}`;
-        setMehsullar(mehsullar.map((m) => m.id === mehsul.id ? { ...m, quantity: yeniSay } : m));
+
         const yeniEmeliyyat = {
             senedNo: senedNo,
             productId: mehsul.id,
@@ -35,7 +42,7 @@ function Operations() {
             date: new Date().toISOString()
         };
 
-        let cavab = await fetch("http://localhost:3000/operations", {
+        let cavab = await fetch(`${API}/operations`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(yeniEmeliyyat)
@@ -59,14 +66,14 @@ function Operations() {
             return;
         }
 
-        await fetch(`http://localhost:3000/products/${mehsul.id}`, {
+        await fetch(`${API}/products/${mehsul.id}`, {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ quantity: yeniSay })
         });
         setMehsullar(mehsullar.map((m) => m.id === mehsul.id ? { ...m, quantity: yeniSay } : m));
 
-        await fetch(`http://localhost:3000/operations/${em.id}`, {
+        await fetch(`${API}/operations/${em.id}`, {
             method: "DELETE"
         });
         setEmeliyyatlar(emeliyyatlar.filter((x) => x.id !== em.id));
@@ -121,9 +128,9 @@ function Operations() {
                             <td>{em.senedNo}</td>
                             <td>{new Date(em.date).toLocaleString("az-AZ")}</td>
                             <td>{em.productName}</td>
-                            <td>{em.type === "medaxil" ? "Medaxil" : "Mexaric"}</td>
+                            <td>{em.type === "medaxil" ? "Mədaxil" : "Məxaric"}</td>
                             <td>{em.quantity}</td>
-                            <td><button className='btn-sil' onClick={() => senedSil(em)}>Sil</button></td>
+                            <td><button className="btn-sil" onClick={() => senedSil(em)}>Sil</button></td>
                         </tr>
                     ))}
                 </tbody>
