@@ -8,47 +8,82 @@ function Operations() {
     const { melumat: mehsullar, setMelumat: setMehsullar } = useFetch(`${API}/products`);
     const [form, setForm] = useState(bosForm);
     const [xeta, setXeta] = useState("");
+    const [setirler, setSetirler] = useState([]);
     const { melumat: emeliyyatlar, setMelumat: setEmeliyyatlar } = useFetch(`${API}/operations`);
 
-    async function emeliyyatEt(e) {
-        e.preventDefault();
+    function setirElaveEt() {
         const mehsul = mehsullar.find((m) => m.id === form.productId);
         if (!mehsul) {
             setXeta("Məhsul seçin");
             return;
         }
-        const yeniSay = form.type === "medaxil" ? mehsul.quantity + Number(form.quantity) : mehsul.quantity - Number(form.quantity);
-        if (yeniSay < 0) {
-            setXeta("Anbarda kifayət qədər məhsul yoxdur");
+        const yeniSetir = {
+            productId: mehsul.id,
+            productName: mehsul.name,
+            quantity: Number(form.quantity)
+        };
+        setSetirler([...setirler, yeniSetir]);
+        setForm({ ...form, productId: "", quantity: "" });
+    }
+
+    async function emeliyyatEt(e) {
+        e.preventDefault();
+
+        // 2.1 Sətir yoxdursa
+        if (setirler.length === 0) {
+            setXeta("Ən azı bir sətir əlavə edin");
             return;
         }
-        await fetch(`${API}/products/${mehsul.id}`, {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ quantity: yeniSay })
-        });
-        setMehsullar(mehsullar.map((m) => m.id === mehsul.id ? { ...m, quantity: yeniSay } : m));
 
+        // 2.2 Məxaricdə stok yoxlaması
+        if (form.type === "mexaric") {
+            const catmir = setirler.some((s) => {
+                const mehsul = mehsullar.find((m) => m.id === s.productId);
+                return mehsul.quantity < s.quantity;
+            });
+            if (catmir) {
+                setXeta("Anbarda kifayət qədər məhsul yoxdur");
+                return;
+            }
+        }
+
+        // 2.3 Hər məhsulun sayını serverdə dəyiş
+        for (const s of setirler) {
+            const mehsul = mehsullar.find((m) => m.id === s.productId);
+            const yeniSay = form.type === "medaxil" ? mehsul.quantity + s.quantity : mehsul.quantity - s.quantity;
+            await fetch(`${API}/products/${mehsul.id}`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ quantity: yeniSay })
+            });
+        }
+
+        // 2.4 Ekrandakı məhsulları yenilə
+        let cavab1 = await fetch(`${API}/products`);
+        setMehsullar(await cavab1.json());
+
+        // 2.5 Sənəd yarat
         const prefiks = form.type === "medaxil" ? "MD" : "MX";
         const sira = emeliyyatlar.filter((em) => em.type === form.type).length + 1;
         const senedNo = `${prefiks}-${String(sira).padStart(4, "0")}`;
 
-        const yeniEmeliyyat = {
+        const yeniSened = {
             senedNo: senedNo,
-            productId: mehsul.id,
-            productName: mehsul.name,
             type: form.type,
-            quantity: Number(form.quantity),
-            date: new Date().toISOString()
+            date: new Date().toISOString(),
+            items: setirler
         };
 
         let cavab = await fetch(`${API}/operations`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(yeniEmeliyyat)
+            body: JSON.stringify(yeniSened)
         });
         let saxlanan = await cavab.json();
         setEmeliyyatlar([...emeliyyatlar, saxlanan]);
+
+        // 2.6 Təmizlə
+        setSetirler([]);
         setForm(bosForm);
         setXeta("");
     }
@@ -57,27 +92,30 @@ function Operations() {
         if (!window.confirm(`${em.senedNo} sənədini silmək istəyirsiniz?`)) {
             return;
         }
-
-        const mehsul = mehsullar.find((m) => m.id === em.productId);
-        const yeniSay = em.type === "medaxil" ? mehsul.quantity - em.quantity : mehsul.quantity + em.quantity;
-
-        if (yeniSay < 0) {
-            setXeta("Bu sənədi silmək olmaz: anbarda kifayət qədər məhsul yoxdur");
-            return;
+        if (em.type === "medaxil") {
+            const catmir = em.items.some((it) => {
+                const mehsul = mehsullar.find((m) => m.id === it.productId);
+                return mehsul.quantity < it.quantity;
+            });
         }
-
-        await fetch(`${API}/products/${mehsul.id}`, {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ quantity: yeniSay })
-        });
-        setMehsullar(mehsullar.map((m) => m.id === mehsul.id ? { ...m, quantity: yeniSay } : m));
-
-        await fetch(`${API}/operations/${em.id}`, {
-            method: "DELETE"
-        });
+        // 4.3: hər məhsulun sayını geri qaytarmaq
+        for (const it of em.items) {
+            const mehsul = mehsullar.find((m) => m.id === it.productId);
+            const yeniSay = em.type === "medaxil" ? mehsul.quantity - it.quantity : mehsul.quantity + it.quantity;
+            await fetch(`${API}/products/${mehsul.id}`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ quantity: yeniSay })
+            });
+        }
+        // 4.4: məhsulları yenidən gətirmək + sənədi silmək
+        let cavab1 = await fetch(`${API}/products`);
+        setMehsullar(await cavab1.json());
+        await fetch(`${API}/operations/${em.id}`, { method: "DELETE" });
         setEmeliyyatlar(emeliyyatlar.filter((x) => x.id !== em.id));
         setXeta("");
+
+
     }
 
     return (
@@ -109,16 +147,29 @@ function Operations() {
                     value={form.quantity}
                     onChange={(e) => setForm({ ...form, quantity: e.target.value })}
                 />
+                <button type="button" onClick={setirElaveEt}>Sətir əlavə et</button>
                 <button type="submit">Təsdiqlə</button>
             </form>
+
+            <ul>
+                {setirler.map((s, index) => (
+                    <li key={index}>
+                        {s.productName} — {s.quantity}
+                        <button
+                            type="button"
+                            onClick={() => setSetirler(setirler.filter((x, i) => i !== index))}
+                        >×</button>
+                    </li>
+                ))}
+            </ul>
+
             <table>
                 <thead>
                     <tr>
                         <th>Sənəd №</th>
                         <th>Tarix</th>
-                        <th>Məhsul</th>
                         <th>Növ</th>
-                        <th>Say</th>
+                        <th>Məhsullar</th>
                         <th>Əməliyyat</th>
                     </tr>
                 </thead>
@@ -127,9 +178,16 @@ function Operations() {
                         <tr key={em.id}>
                             <td>{em.senedNo}</td>
                             <td>{new Date(em.date).toLocaleString("az-AZ")}</td>
-                            <td>{em.productName}</td>
                             <td>{em.type === "medaxil" ? "Mədaxil" : "Məxaric"}</td>
-                            <td>{em.quantity}</td>
+                            <td>
+                                <ul>
+                                    {em.items.map((it, index) => (
+                                        <li key={index}>
+                                            {it.productName} — {it.quantity}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </td>
                             <td><button className="btn-sil" onClick={() => senedSil(em)}>Sil</button></td>
                         </tr>
                     ))}

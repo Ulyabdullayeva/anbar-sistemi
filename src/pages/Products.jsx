@@ -37,12 +37,15 @@ function Products() {
     }
 
     async function sil(id) {
-        let cavab = await fetch(`${API}/operations?productId=${id}`);
-        let tarixce = await cavab.json();
-        if (tarixce.length > 0) {
-            setSilXeta("Bu məhsulun əməliyyatları var, silmək olmaz");
-            return;
-        }
+       let cavab = await fetch(`${API}/operations`);
+let senedler = await cavab.json();
+        const istifadeOlunub = senedler.some((sened) =>
+    sened.items.some((it) => it.productId === id)
+);
+       if (istifadeOlunub) {
+    setSilXeta("Bu məhsulun əməliyyatları var, silmək olmaz");
+    return;
+}
         await fetch(`${API}/products/${id}`, {
             method: "DELETE"
         });

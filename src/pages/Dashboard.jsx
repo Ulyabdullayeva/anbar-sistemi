@@ -36,7 +36,7 @@ function Dashboard() {
         <ul>
             {sonEmeliyyatlar.map((em) => (
                 <li key={em.id}>
-                    {em.senedNo} — {em.productName} — {em.quantity}
+                    {em.senedNo} — {em.type === "medaxil" ? "Mədaxil" : "Məxaric"} — {em.items.length}
                 </li>
             ))}
         </ul>
